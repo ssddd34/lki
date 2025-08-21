@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>六花のOllama聊天室 | by dsb</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #5d4a7e;
+            --secondary: #8a6dae;
+            --accent: #c74c6f;
+            --light: #f0e6ff;
+            --dark: #3a2a50;
+            --success: #7ccf85;
+            --warning: #e6b656;
+            --error: #e76d89;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .background-slideshow {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            overflow: hidden;
+        }
+        
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out;
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .slide.active {
+            opacity: 1;
+        }
+        
+        .background-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(58, 42, 80, 0.7);
+            z-index: -1;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: rgba(61, 46, 85, 0.85);
+            border-radius: 15px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 95vh;
+            position: relative;
+            border: 2px solid #8a6dae;
+        }
+        
+        .header {
+            background: linear-gradient(to right, #5d4a7e, #8a6dae);
+            color: white;
+            padding: 20px;
+            position: relative;
+            text-align: center;
+            border-bottom: 2px solid #c74c6f;
+        }
+        
+        .brand {
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            font-size: 16px;
+            opacity: 0.9;
+            display: flex;
+            align-items: center;
+            color: #ffd700;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+        }
+        
+        .brand i {
+            margin-right: 8px;
+            color: #ffd700;
+        }
+        
+        .character {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 24px;
+            color: #ffd700;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            margin: 0;
+            padding: 10px 0;
+            color: #fff;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .header p {
+            margin: 5px 0 0;
+            opacity: 0.8;
+            font-size: 14px;
+            color: #f0e6ff;
+        }
+        
+        .config-section {
+            background: rgba(71, 55, 99, 0.9);
+            padding: 20px;
+            border-bottom: 2px solid #8a6dae;
+        }
+        
+        .accordion {
+            background: linear-gradient(to right, #8a6dae, #c74c6f);
+            color: white;
+            cursor: pointer;
+            padding: 15px;
+            width: 100%;
+            text-align: left;
+            border: none;
+            outline: none;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        .accordion:hover {
+            background: linear-gradient(to right, #9a7dbe, #d75c7f);
+        }
+        
+        .accordion.active {
+            background: linear-gradient(to right, #9a7dbe, #d75c7f);
+            border-bottom-left-radius: 0;
+            border-bottom-right-radius: 0;
+        }
+        
+        .panel {
+            padding: 0 18px;
+            background-color: rgba(255, 255, 255, 0.1);
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.2s ease-out;
+            border-bottom-left-radius: 8px;
+            border-bottom-right-radius: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .panel-content {
+            padding: 15px;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #f0e6ff;
+        }
+        
+        input, select, button, textarea {
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: 1px solid #8a6dae;
+            font-size: 16px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            color: #3a2a50;
+        }
+        
+        button {
+            background: linear-gradient(to right, #8a6dae, #c74c6f);
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        button:hover {
+            background: linear-gradient(to right, #9a7dbe, #d75c7f);
+            transform: translateY(-2px);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        button.connected {
+            background: linear-gradient(to right, #7ccf85, #5ab465);
+        }
+        
+        button.error {
+            background: linear-gradient(to right, #e76d89, #d75c7f);
+        }
+        
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .message {
+            padding: 15px 20px;
+            border-radius: 15px;
+            max-width: 90%;
+            line-height: 1.5;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            position: relative;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .user-message {
+            background: linear-gradient(to right, #8a6dae, #6a4d8e);
+            align-self: flex-end;
+            border-bottom-right-radius: 5px;
+            color: white;
+        }
+        
+        .ai-message {
+            background: linear-gradient(to right, #5d4a7e, #7a5da0);
+            align-self: flex-start;
+            border-bottom-left-radius: 5px;
+            color: white;
+        }
+        
+        .system-message {
+            background: rgba(255, 255, 255, 0.2);
+            align-self: center;
+            max-width: 90%;
+            text-align: center;
+            font-style: italic;
+            color: #f0e6ff;
+        }
+        
+        .error-message {
+            background: linear-gradient(to right, #e76d89, #d75c7f);
+            align-self: center;
+            max-width: 90%;
+            color: white;
+        }
+        
+        .message-sender {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #ffd700;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+        }
+        
+        .message-time {
+            font-size: 12px;
+            opacity: 0.7;
+            margin-top: 5px;
+            text-align: right;
+            color: #f0e6ff;
+        }
+        
+        .message-input-container {
+            padding: 15px;
+            background: rgba(71, 55, 99, 0.9);
+            border-top: 2px solid #8a6dae;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .input-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        #user-input {
+            flex: 1;
+            margin-right: 0;
+        }
+        
+        #send-btn {
+            background: linear-gradient(to right, #c74c6f, #e76d89);
+            width: auto;
+            padding: 12px 20px;
+        }
+        
+        #send-btn:hover {
+            background: linear-gradient(to right, #d75c7f, #e97d99);
+        }
+        
+        .file-upload-btn {
+            background: linear-gradient(to right, #9b59b6, #8a6dae);
+            width: auto;
+            padding: 12px 15px;
+        }
+        
+        .file-upload-btn:hover {
+            background: linear-gradient(to right, #ab69c6, #9a7dbe);
+        }
+        
+        .status-bar {
+            padding: 12px 20px;
+            background: linear-gradient(to right, #5d4a7e, #8a6dae);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            border-top: 2px solid #c74c6f;
+        }
+        
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #e76d89;
+            box-shadow: 0 0 5px #e76d89;
+        }
+        
+        .status-dot.connected {
+            background: #7ccf85;
+            box-shadow: 0 0 5px #7ccf85;
+        }
+        
+        .contact-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .typing-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: currentColor;
+            opacity: 0.6;
+            animation: typingAnimation 1.4s infinite;
+        }
+        
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        
+        @keyframes typingAnimation {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-5px);
+            }
+        }
+        
+        /* 滚动条样式 */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #8a6dae;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #9a7dbe;
+        }
+        
+        .windows-steps {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border-left: 4px solid #c74c6f;
+            color: #f0e6ff;
+        }
+        
+        .windows-steps ol {
+            padding-left: 20px;
+            margin: 10px 0;
+        }
+        
+        .windows-steps li {
+            margin-bottom: 10px;
+            color: #f0e6ff;
+        }
+        
+        .windows-steps code {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-family: Consolas, monospace;
+            color: #ffd700;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                height: 100vh;
+                border-radius: 0;
+            }
+            
+            .header {
+                padding: 15px;
+            }
+            
+            .header h1 {
+                font-size: 20px;
+            }
+            
+            .brand {
+                font-size: 14px;
+            }
+            
+            .config-section {
+                padding: 15px;
+            }
+            
+            .message {
+                max-width: 95%;
+            }
+            
+            .status-bar {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+        }
+        
+        /* 小鸟游六花主题元素 */
+        .eye-patch {
+            position: absolute;
+            top: -5px;
+            right: 10px;
+            width: 40px;
+            height: 40px;
+            background: #000;
+            border-radius: 50%;
+            border: 2px solid #ffd700;
+            transform: rotate(10deg);
+            z-index: 1;
+        }
+        
+        .eye-patch::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 20px;
+            height: 20px;
+            background: #ffd700;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        .magic-circle {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            width: 60px;
+            height: 60px;
+            border: 2px solid #ffd700;
+            border-radius: 50%;
+            opacity: 0.3;
+            animation: rotate 20s linear infinite;
+        }
+        
+        .magic-circle::before, .magic-circle::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 80%;
+            height: 80%;
+            border: 1px solid #ffd700;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        .magic-circle::after {
+            width: 60%;
+            height: 60%;
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        /* 背景控制按钮 */
+        .background-controls {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 100;
+        }
+        
+        .bg-btn {
+            padding: 10px 15px;
+            border-radius: 8px;
+            background: rgba(61, 46, 85, 0.8);
+            color: white;
+            border: 1px solid #8a6dae;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+        
+        .bg-btn:hover {
+            background: rgba(90, 70, 120, 0.9);
+        }
+    </style>
+</head>
+<body>
+    <div class="background-slideshow" id="background-slideshow">
+        <!-- 预设的二次元女性背景图片 -->
+        <div class="slide active" style="background-image: url('https://images.unsplash.com/photo-1578632767115-351597cf2477?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80')"></div>
+        <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1542744094-3a31f272c490?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80')"></div>
+        <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1542744095-fcf48d80b0fd?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80')"></div>
+        <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1542744094-24638eff58bb?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80')"></div>
+    </div>
+    <div class="background-overlay"></div>
+    
+    <div class="container">
+        <div class="header">
+            <div class="brand">
+                <i class="fas fa-magic"></i> by dsb
+            </div>
+            <div class="character">
+                <i class="fas fa-user-ninja"></i>
+                <div class="eye-patch"></div>
+            </div>
+            <h1>六花のOllama聊天室</h1>
+            <p>邪王真眼との対話</p>
+        </div>
+        
+        <div class="config-section">
+            <button class="accordion">
+                <span><i class="fas fa-cog"></i> 连接设置</span>
+                <i class="fas fa-chevron-down"></i>
+            </button>
+            <div class="panel">
+                <div class="panel-content">
+                    <div class="input-group">
+                        <label for="api-url">Ollama API 地址</label>
+                        <input type="text" id="api-url" value="http://223.104.148.90:11434" placeholder="输入Ollama API地址">
+                    </div>
+                    <div class="input-group">
+                        <label for="model-name">模型名称</label>
+                        <input type="text" id="model-name" value="huihui_ai/deepseek-r1-abliterated:8b" placeholder="输入模型名称">
+                    </div>
+                    <button id="connect-btn">
+                        <i class="fas fa-link"></i> 连接模型
+                    </button>
+                </div>
+            </div>
+            
+            <button class="accordion">
+                <span><i class="fab fa-windows"></i> Windows系统配置指南</span>
+                <i class="fas fa-chevron-down"></i>
+            </button>
+            <div class="panel">
+                <div class="panel-content">
+                    <div class="windows-steps">
+                        <p><strong>要使Ollama允许远程连接，请在Windows系统中进行以下配置：</strong></p>
+                        <ol>
+                            <li>打开命令提示符(CMD)或PowerShell</li>
+                            <li>设置环境变量：<br>
+                                <code>setx OLLAMA_HOST "0.0.0.0:11434"</code></li>
+                            <li>重启Ollama服务：<br>
+                                <code>ollama serve</code></li>
+                            <li>如果需要通过防火墙，允许端口11434：<br>
+                                <code>netsh advfirewall firewall add rule name="Ollama" dir=in action=allow protocol=TCP localport=11434</code></li>
+                            <li>在其他设备上连接时，使用您电脑的IP地址代替localhost</li>
+                        </ol>
+                        <p><strong>注意：</strong> 暴露Ollama到外部网络可能存在安全风险，请确保您的网络环境安全。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="chat-area">
+            <div class="chat-messages" id="chat-messages">
+                <div class="message system-message">
+                    <div class="message-sender">邪王真眼</div>
+                    <div>契約者よ、ようこそ！モデルに接続して対話を始めてください。</div>
+                    <div class="message-time" id="current-time"></div>
+                </div>
+            </div>
+            
+            <div class="message-input-container">
+                <div class="input-actions">
+                    <input type="text" id="user-input" placeholder="メッセージを入力..." disabled>
+                    <button id="send-btn" disabled>
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+                <div class="input-actions">
+                    <button id="file-btn" class="file-upload-btn">
+                        <i class="fas fa-file-upload"></i> TXTファイルをインポート
+                    </button>
+                    <input type="file" id="file-input" accept=".txt" style="display: none;">
+                </div>
+            </div>
+        </div>
+        
+        <div class="status-bar">
+            <div class="status-indicator">
+                <div class="status-dot" id="status-dot"></div>
+                <span id="status-text">未接続</span>
+            </div>
+            <div class="contact-info">
+                <i class="fas fa-qq"></i>
+                <span>QQ: 3014880886</span>
+            </div>
+        </div>
+        
+        <div class="magic-circle"></div>
+    </div>
+
+    <!-- 背景控制按钮 -->
+    <div class="background-controls">
+        <button class="bg-btn" id="bg-toggle-btn">
+            <i class="fas fa-pause"></i> 暂停轮播
+        </button>
+        <button class="bg-btn" id="bg-next-btn">
+            <i class="fas fa-forward"></i> 下一张
+        </button>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const apiUrlInput = document.getElementById('api-url');
+            const modelNameInput = document.getElementById('model-name');
+            const connectBtn = document.getElementById('connect-btn');
+            const chatMessages = document.getElementById('chat-messages');
+            const userInput = document.getElementById('user-input');
+            const sendBtn = document.getElementById('send-btn');
+            const statusDot = document.getElementById('status-dot');
+            const statusText = document.getElementById('status-text');
+            const fileBtn = document.getElementById('file-btn');
+            const fileInput = document.getElementById('file-input');
+            const currentTime = document.getElementById('current-time');
+            const accordions = document.querySelectorAll('.accordion');
+            
+            // 背景幻灯片相关变量
+            const bgSlideshow = document.getElementById('background-slideshow');
+            const bgToggleBtn = document.getElementById('bg-toggle-btn');
+            const bgNextBtn = document.getElementById('bg-next-btn');
+            let currentBgIndex = 0;
+            let bgInterval = null;
+            let isBgPlaying = true;
+            
+            // 更新当前时间
+            function updateTime() {
+                const now = new Date();
+                currentTime.textContent = now.toLocaleString();
+            }
+            
+            setInterval(updateTime, 1000);
+            updateTime();
+            
+            let isConnected = false;
+            let abortController = null;
+            
+            // 初始化背景幻灯片
+            function initBackgroundSlideshow() {
+                const slides = document.querySelectorAll('.slide');
+                if (slides.length === 0) return;
+                
+                // 设置轮播
+                if (bgInterval) clearInterval(bgInterval);
+                bgInterval = setInterval(changeBackground, 5000);
+            }
+            
+            // 切换背景图片
+            function changeBackground() {
+                const slides = document.querySelectorAll('.slide');
+                if (slides.length <= 1) return;
+                
+                slides[currentBgIndex].classList.remove('active');
+                
+                currentBgIndex = (currentBgIndex + 1) % slides.length;
+                slides[currentBgIndex].classList.add('active');
+            }
+            
+            // 手动切换到下一张背景
+            function nextBackground() {
+                const slides = document.querySelectorAll('.slide');
+                if (slides.length <= 1) return;
+                
+                slides[currentBgIndex].classList.remove('active');
+                
+                currentBgIndex = (currentBgIndex + 1) % slides.length;
+                slides[currentBgIndex].classList.add('active');
+            }
+            
+            // 暂停/播放背景轮播
+            bgToggleBtn.addEventListener('click', function() {
+                isBgPlaying = !isBgPlaying;
+                
+                if (isBgPlaying) {
+                    bgInterval = setInterval(changeBackground, 5000);
+                    bgToggleBtn.innerHTML = '<i class="fas fa-pause"></i> 暂停轮播';
+                } else {
+                    clearInterval(bgInterval);
+                    bgToggleBtn.innerHTML = '<i class="fas fa-play"></i> 播放轮播';
+                }
+            });
+            
+            // 下一张背景按钮
+            bgNextBtn.addEventListener('click', function() {
+                nextBackground();
+            });
+            
+            // 初始化背景
+            initBackgroundSlideshow();
+            
+            // 折叠面板功能
+            accordions.forEach(acc => {
+                acc.addEventListener('click', function() {
+                    this.classList.toggle('active');
+                    const panel = this.nextElementSibling;
+                    const icon = this.querySelector('.fa-chevron-down');
+                    
+                    if (panel.style.maxHeight) {
+                        panel.style.maxHeight = null;
+                        icon.classList.remove('fa-chevron-up');
+                        icon.classList.add('fa-chevron-down');
+                    } else {
+                        panel.style.maxHeight = panel.scrollHeight + "px";
+                        icon.classList.remove('fa-chevron-down');
+                        icon.classList.add('fa-chevron-up');
+                    }
+                });
+            });
+            
+            // 默认打开第一个面板
+            document.querySelector('.accordion').click();
+            
+            // 连接按钮事件
+            connectBtn.addEventListener('click', function() {
+                if (isConnected) {
+                    disconnect();
+                } else {
+                    connect();
+                }
+            });
+            
+            // 文件上传按钮事件
+            fileBtn.addEventListener('click', function() {
+                fileInput.click();
+            });
+            
+            fileInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const content = e.target.result;
+                    // 将文件内容填充到输入框
+                    userInput.value = content;
+                    // 显示成功消息
+                    showMessage('システム', `ファイルをインポートしました: ${file.name}`, 'system');
+                };
+                reader.onerror = function() {
+                    showMessage('エラー', 'ファイルの読み込みに失敗しました', 'error');
+                };
+                reader.readAsText(file);
+            });
+            
+            // 发送消息事件
+            sendBtn.addEventListener('click', sendMessage);
+            userInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+            
+            function connect() {
+                const apiUrl = apiUrlInput.value.trim();
+                const modelName = modelNameInput.value.trim();
+                
+                if (!apiUrl) {
+                    showMessage('エラー', 'Ollama APIアドレスを入力してください', 'error');
+                    return;
+                }
+                
+                if (!modelName) {
+                    showMessage('エラー', 'モデル名を入力してください', 'error');
+                    return;
+                }
+                
+                updateStatus('接続中...', 'warning');
+                connectBtn.disabled = true;
+                
+                // 测试连接
+                fetchWithTimeout(`${apiUrl}/api/tags`, {
+                    method: 'GET',
+                    timeout: 10000
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTPエラー: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    // 检查模型是否存在
+                    const models = data.models || [];
+                    const modelExists = models.some(model => model.name === modelName);
+                    
+                    if (modelExists) {
+                        isConnected = true;
+                        connectBtn.innerHTML = '<i class="fas fa-unlink"></i> 接続を切断';
+                        connectBtn.classList.add('connected');
+                        userInput.disabled = false;
+                        sendBtn.disabled = false;
+                        updateStatus('接続済み', 'success');
+                        
+                        showMessage('システム', `モデルに接続しました: ${modelName}`, 'system');
+                    } else {
+                        throw new Error(`モデル "${modelName}" が見つかりません。利用可能なモデル: ${models.map(m => m.name).join(', ')}`);
+                    }
+                })
+                .catch(error => {
+                    updateStatus('接続失敗', 'error');
+                    showMessage('エラー', '接続エラー: ' + error.message, 'error');
+                })
+                .finally(() => {
+                    connectBtn.disabled = false;
+                });
+            }
+            
+            function disconnect() {
+                // 如果正在生成响应，中止请求
+                if (abortController) {
+                    abortController.abort();
+                    abortController = null;
+                }
+                
+                isConnected = false;
+                connectBtn.innerHTML = '<i class="fas fa-link"></i> モデルに接続';
+                connectBtn.classList.remove('connected');
+                userInput.disabled = true;
+                sendBtn.disabled = true;
+                updateStatus('未接続', 'error');
+                
+                showMessage('システム', 'モデルとの接続を切断しました', 'system');
+            }
+            
+            function sendMessage() {
+                const message = userInput.value.trim();
+                if (!message) return;
+                
+                // 添加用户消息到聊天
+                addMessage('契約者', message, 'user');
+                userInput.value = '';
+                userInput.disabled = true;
+                sendBtn.disabled = true;
+                
+                const apiUrl = apiUrlInput.value.trim();
+                const modelName = modelNameInput.value.trim();
+                
+                // 显示"正在输入"指示器
+                const thinkingMsg = addMessage('邪王真眼', '', 'ai');
+                thinkingMsg.innerHTML = `
+                    <div class="message-sender">邪王真眼</div>
+                    <div class="typing-indicator">
+                        <span class="typing-dot"></span>
+                        <span class="typing-dot"></span>
+                        <span class="typing-dot"></span>
+                    </div>
+                    <div class="message-time">${new Date().toLocaleTimeString()}</div>
+                `;
+                
+                // 创建AbortController以便可以取消请求
+                abortController = new AbortController();
+                
+                // 发送请求到Ollama API
+                fetchWithTimeout(`${apiUrl}/api/generate`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        model: modelName,
+                        prompt: message,
+                        stream: false
+                    }),
+                    signal: abortController.signal,
+                    timeout: 30000
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`APIリクエスト失敗: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    // 移除"思考中"消息，添加实际响应
+                    chatMessages.removeChild(thinkingMsg);
+                    addMessage('邪王真眼', data.response, 'ai');
+                })
+                .catch(error => {
+                    if (error.name === 'AbortError') {
+                        chatMessages.removeChild(thinkingMsg);
+                        showMessage('システム', 'リクエストがキャンセルされました', 'system');
+                    } else {
+                        chatMessages.removeChild(thinkingMsg);
+                        showMessage('エラー', 'リクエストエラー: ' + error.message, 'error');
+                    }
+                })
+                .finally(() => {
+                    userInput.disabled = false;
+                    sendBtn.disabled = false;
+                    abortController = null;
+                });
+            }
+            
+            function addMessage(sender, text, type) {
+                const messageDiv = document.createElement('div');
+                messageDiv.classList.add('message');
+                messageDiv.classList.add(`${type}-message`);
+                
+                const senderDiv = document.createElement('div');
+                senderDiv.classList.add('message-sender');
+                senderDiv.textContent = sender;
+                
+                const textDiv = document.createElement('div');
+                textDiv.textContent = text;
+                
+                const timeDiv = document.createElement('div');
+                timeDiv.classList.add('message-time');
+                timeDiv.textContent = new Date().toLocaleTimeString();
+                
+                messageDiv.appendChild(senderDiv);
+                messageDiv.appendChild(textDiv);
+                messageDiv.appendChild(timeDiv);
+                chatMessages.appendChild(messageDiv);
+                
+                // 滚动到底部
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+                
+                return messageDiv;
+            }
+            
+            function showMessage(sender, text, type) {
+                const message = addMessage(sender, text, type);
+                if (type === 'error') {
+                    setTimeout(() => {
+                        if (message.parentNode) {
+                            chatMessages.removeChild(message);
+                        }
+                    }, 5000);
+                }
+            }
+            
+            function updateStatus(text, status) {
+                statusText.textContent = text;
+                statusDot.className = 'status-dot';
+                if (status === 'success') {
+                    statusDot.classList.add('connected');
+                } else if (status === 'error') {
+                    // 默认就是错误状态
+                } else if (status === 'warning') {
+                    statusDot.style.background = '#e6b656';
+                    statusDot.style.boxShadow = '0 0 5px #e6b656';
+                }
+            }
+            
+            // 带超时的fetch实现
+            function fetchWithTimeout(url, options = {}) {
+                const { timeout, ...fetchOptions } = options;
+                
+                if (!timeout) {
+                    return fetch(url, fetchOptions);
+                }
+                
+                const controller = new AbortController();
+                fetchOptions.signal = controller.signal;
+                
+                return new Promise((resolve, reject) => {
+                    const timeoutId = setTimeout(() => {
+                        reject(new Error(`リクエストがタイムアウトしました（${timeout}ms）`));
+                        controller.abort();
+                    }, timeout);
+                    
+                    fetch(url, fetchOptions)
+                        .then(response => {
+                            clearTimeout(timeoutId);
+                            resolve(response);
+                        })
+                        .catch(error => {
+                            clearTimeout(timeoutId);
+                            reject(error);
+                        });
+                });
+            }
+            
+            // 初始化状态
+            updateStatus('未接続', 'error');
+        });
+    </script>
+</body>
+</html>
